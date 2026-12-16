@@ -1,0 +1,35 @@
+GimberPang - Esqueleto de la Practica 1 (curso 2026-27)
+========================================================
+
+ESTRUCTURA
+  src/vista        VistaDeJoc (ventana) y ZonaDeJoc (panel de juego)   [DADO]
+  src/controlador  ControladorDeJoc (raton + bucle 60 FPS) y
+                   GestorDeDibuix (cache de imagenes)                   [DADO]
+  src/model        IModelDeJoc (interfaz) y ListModelDeJoc (a implementar)
+  src/sprites      Sprite (a disenyar, Parte A)
+  recursos/        imagenes PNG del juego
+  doc/             dejad aqui el UML y la memoria
+
+COMPILAR Y EJECUTAR (desde la RAIZ del proyecto, no desde src)
+  javac -cp src src/vista/VistaDeJoc.java
+  java  -cp src vista.VistaDeJoc
+
+  (En VS Code: abrid LA CARPETA del proyecto y pulsad Run sobre el main
+   de VistaDeJoc. Las imagenes se cargan de recursos/ relativo a la raiz.)
+
+ESTADO INICIAL
+  El esqueleto compila y abre la ventana con un mensaje de estado.
+  Buscad los comentarios "TODO [Parte X]" : estan mapeados 1 a 1 con las
+  partes del enunciado (A jerarquia, B modelo, C observer, D strategy,
+  E factory, F gameplay).
+
+CONTROLES (teclado; los captura el Controlador DADO)
+  Flechas izq/der (o A/D)  -> mover a GimberBoy
+  ESPACIO                  -> disparar el arpon
+  (Si las teclas no responden, haced click una vez sobre la ventana
+   para darle el foco al panel.)
+
+REGLA DE ORO (MVC)
+  - La VISTA solo pinta (delegando en el modelo).
+  - El CONTROLADOR solo traduce input y marca el ritmo.
+  - TODA la logica y el estado viven en el MODELO.
