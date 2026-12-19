@@ -1,17 +1,24 @@
 package model;
 
-import java.awt.Color;
 import java.awt.Graphics2D;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
 
+import sprites.Alimento;
+import sprites.Arpon;
+import sprites.Esfera;
+import sprites.EsferaL;
+import sprites.EsferaR;
+import sprites.Fondo;
+import sprites.GimberBoy;
+import sprites.Marcador;
+import sprites.NaveEspacial;
 import sprites.Sprite;
 import vista.ZonaDeJoc;
 
 /**
- * [Partes B, E y F] El Modelo del juego.
- *
- * Os damos montada la estructura SINGLETON para que el esqueleto compile
- * y arranque desde el primer dia: constructor privado + getInstancia().
- * En la memoria (Parte B1) debeis explicar como y por que funciona.
+ * [Partes B, C, E y F] El Modelo del juego (Singleton).
  */
 public class ListModelDeJoc implements IModelDeJoc {
 
@@ -19,7 +26,9 @@ public class ListModelDeJoc implements IModelDeJoc {
     private static ListModelDeJoc instancia = null;
 
     private ListModelDeJoc() {
-        // TODO [Parte B2]: inicializar aqui lo que necesite el estado
+        this.vEntes = new ArrayList<>();
+        this.observadors = new ArrayList<>();
+        this.random = new Random();
     }
 
     public static synchronized ListModelDeJoc getInstancia() {
@@ -30,95 +39,275 @@ public class ListModelDeJoc implements IModelDeJoc {
     }
 
     // ---- Estado del juego ----
-    // TODO [Parte B2]: la coleccion polimorfica de sprites.
-    //   List vEntes = new ArrayList();   <- variable declarada con la INTERFAZ
-    //   (import java.util.List / java.util.ArrayList; usad add, get, size, remove)
-    // TODO [Parte B3]: contador de ticks para las generaciones.
-    // TODO [Parte F]: puntos y vidas (los consulta el Marcador al pintarse).
+    private final List<Sprite> vEntes;
+    private final List<Observador> observadors;
+    private final Random random;
 
-    // TODO [Parte C]: soporte Observer PROPIO (NO java.util.Observable,
-    //   esta deprecado desde Java 9):
-    //   - interfaz Observador { void actualizar(); } en este paquete
-    //   - lista de observadores + suscriure(Observador) + notificar()
-    //   - notificar() al final de animarJoc() y tras cada cambio relevante
+    private int ticks;
+    private int punts;
+    private int vides;
+    private int nivell;
+    private boolean gameOver;
+
+    private boolean esquerraPremuda;
+    private boolean dretaPremuda;
+
+    private GimberBoy heroi;
+    private SpriteFactory factory;
+
+    // ---- Soporte Observer propio ----
+    public void suscriure(Observador obs) {
+        if (obs != null && !observadors.contains(obs)) {
+            observadors.add(obs);
+        }
+    }
+
+    public void notificar() {
+        List<Observador> copia = new ArrayList<>(observadors);
+        for (Observador obs : copia) {
+            obs.actualizar();
+        }
+    }
+
+    public int getPunts() {
+        return punts;
+    }
+
+    public int getVides() {
+        return vides;
+    }
+
+    public int getNivell() {
+        return nivell;
+    }
+
+    public boolean isGameOver() {
+        return gameOver;
+    }
+
+    private void actualitzarDireccioHeroi() {
+        if (heroi == null) {
+            return;
+        }
+        int dir = 0;
+        if (esquerraPremuda) {
+            dir -= 1;
+        }
+        if (dretaPremuda) {
+            dir += 1;
+        }
+        heroi.setDireccioX(dir);
+    }
+
+    private boolean hiHaArpoActiu() {
+        for (Sprite s : vEntes) {
+            if (s instanceof Arpon && s.isViu()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean quedenEsferes() {
+        for (Sprite s : vEntes) {
+            if (s instanceof Esfera && s.isViu()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void llançarOleada(int quantitatEsferesGrans) {
+        int separacio = ZonaDeJoc.ANCHO / (quantitatEsferesGrans + 1);
+        for (int i = 1; i <= quantitatEsferesGrans; i++) {
+            int x = Math.max(0, Math.min(ZonaDeJoc.ANCHO - EsferaL.DIAMETRE, i * separacio - EsferaL.DIAMETRE / 2));
+            int dir = (i % 2 == 0) ? -EsferaL.VELOCITAT : EsferaL.VELOCITAT;
+            if (factory != null) {
+                afegirElement(factory.crear(SpriteFactory.ESFERA_L, x, ZonaDeJoc.ALT_HUD + 20));
+            } else {
+                afegirElement(new EsferaL(x, ZonaDeJoc.ALT_HUD + 20, dir));
+            }
+        }
+    }
 
     @Override
     public void iniciarJoc() {
-        // TODO [Parte B2]: poblar vEntes.
-        //   Orden OBLIGATORIO: [0] Fons, [1] Marcador, [2] GimberBoy;
-        //   despues 1 EsferaL y 1 EsferaR.
+        vEntes.clear();
+        ticks = 0;
+        punts = 0;
+        vides = 3;
+        nivell = 1;
+        gameOver = false;
+        esquerraPremuda = false;
+        dretaPremuda = false;
+
+        Fondo fons = new Fondo(null);
+        Marcador marcador = new Marcador();
+        heroi = new GimberBoy(
+                ZonaDeJoc.ANCHO / 2 - GimberBoy.AMPLE / 2,
+                ZonaDeJoc.SUELO - GimberBoy.ALT,
+                vides
+        );
+
+        // Orden obligatorio: [0] Fons, [1] Marcador, [2] GimberBoy; despues 1 EsferaL y 1 EsferaR
+        afegirElement(fons);
+        afegirElement(marcador);
+        afegirElement(heroi);
+        afegirElement(new EsferaL(120, ZonaDeJoc.ALT_HUD + 20, EsferaL.VELOCITAT));
+        afegirElement(new EsferaR(540, ZonaDeJoc.ALT_HUD + 60, -EsferaR.VELOCITAT));
+
+        notificar();
     }
 
     @Override
     public void animarJoc() {
-        // TODO [Parte B3]:
-        //   1) ticks++
-        //   2) generaciones: NaveEspacial cada ~300 ticks, Alimento cada
-        //      ~360 ticks (x aleatoria) -> via SpriteFactory [Parte E]
-        //   3) recorrer vEntes llamando a animar() (polimorfismo)
-        //      y retirar los sprites muertos
-        //   4) gestorColisions()
-        //   5) [Parte C] notificar() a los observadores
+        if (gameOver) {
+            notificar();
+            return;
+        }
+
+        ticks++;
+
+        if (factory != null) {
+            if (ticks % 300 == 0) {
+                afegirElement(factory.crear(SpriteFactory.NAU, 0, ZonaDeJoc.ALT_HUD + 16));
+            }
+            if (ticks % 360 == 0) {
+                int maxX = Math.max(1, ZonaDeJoc.ANCHO - Alimento.AMPLE);
+                int xAleatori = random.nextInt(maxX);
+                afegirElement(factory.crear(SpriteFactory.ALIMENT, xAleatori, ZonaDeJoc.ALT_HUD + 10));
+            }
+        }
+
+        List<Sprite> snapshot = new ArrayList<>(vEntes);
+        for (Sprite s : snapshot) {
+            s.animar();
+        }
+
+        vEntes.removeIf(s -> !s.isViu() && !(s instanceof Fondo) && !(s instanceof Marcador));
+
+        gestorColisions();
+        notificar();
     }
 
     @Override
     public void pintarJoc(Graphics2D g) {
-        // TODO [Parte B3]: recorrer vEntes llamando a pintar(g).
-        // ---- Pintado provisional del esqueleto (BORRAD al hacer B3) ----
-        g.setColor(Color.BLACK);
-        g.fillRect(0, 0, ZonaDeJoc.ANCHO, ZonaDeJoc.ALTO);
-        g.setColor(Color.ORANGE);
-        g.drawString("GimberPang - esqueleto OK. Implementad el Modelo (Parte B).",
-                ZonaDeJoc.ANCHO / 2 - 180, ZonaDeJoc.ALTO / 2);
+        List<Sprite> snapshot = new ArrayList<>(vEntes);
+        for (Sprite s : snapshot) {
+            s.pintar(g);
+        }
     }
 
     @Override
     public void afegirElement(Sprite s) {
-        // TODO [Parte B2]
+        if (s != null) {
+            vEntes.add(s);
+        }
     }
 
     @Override
     public void eliminarElement(Sprite s) {
-        // TODO [Parte B2]
+        vEntes.remove(s);
     }
 
     @Override
     public Sprite getSprite(int index) {
-        // TODO [Parte B2]
-        return null;
+        if (index < 0 || index >= vEntes.size()) {
+            return null;
+        }
+        return vEntes.get(index);
     }
 
     @Override
     public int getNombreSprites() {
-        // TODO [Parte B2]
-        return 0;
+        return vEntes.size();
     }
 
     @Override
     public void teclaEsquerra(boolean premuda) {
-        // TODO [Parte B4]: guardar el estado de la tecla y traducirlo a la
-        //   direccion del heroe (-1 / 0 / +1).
+        this.esquerraPremuda = premuda;
+        actualitzarDireccioHeroi();
+        notificar();
     }
 
     @Override
     public void teclaDreta(boolean premuda) {
-        // TODO [Parte B4]: idem, hacia la derecha.
+        this.dretaPremuda = premuda;
+        actualitzarDireccioHeroi();
+        notificar();
     }
 
     @Override
     public void disparar() {
-        // TODO [Parte B4]: disparar un Arpon desde la posicion del heroe
-        //   (crearlo via SpriteFactory en la Parte E).
-        // TODO [Parte F]: regla Pang: solo UN arpon en pantalla a la vez.
+        if (gameOver || heroi == null || !heroi.isViu() || hiHaArpoActiu()) {
+            return;
+        }
+        int xArpo = heroi.getX() + heroi.getAmple() / 2 - Arpon.AMPLE / 2;
+        int yArpo = heroi.getY() - Arpon.ALT;
+        Sprite arpo = (factory != null)
+                ? factory.crear(SpriteFactory.ARPO, xArpo, yArpo)
+                : new Arpon(xArpo, yArpo);
+        afegirElement(arpo);
+        notificar();
     }
 
     @Override
     public void gestorColisions() {
-        // TODO [Parte F]: Arpon vs Esfera / Esfera vs GimberBoy /
-        //   GimberBoy vs Alimento. Fin de partida con 0 vidas.
-        // TODO [Parte F]: DIVISION (mecanica Pang): al destruir una EsferaL,
-        //   crear DOS EsferaR en su posicion con direcciones opuestas.
-        // TODO [Parte F]: oleadas: sin esferas en pantalla -> nivel+1 y
-        //   lanzar nueva oleada con 'nivel' esferas grandes.
+        if (gameOver) {
+            return;
+        }
+
+        List<Sprite> snapshot = new ArrayList<>(vEntes);
+        Arpon arpoActiu = null;
+        for (Sprite s : snapshot) {
+            if (s instanceof Arpon && s.isViu()) {
+                arpoActiu = (Arpon) s;
+                break;
+            }
+        }
+
+        if (arpoActiu != null) {
+            for (Sprite e : snapshot) {
+                if (e instanceof Esfera && e.isViu() && arpoActiu.colision(e)) {
+                    Esfera esfera = (Esfera) e;
+                    arpoActiu.matar();
+                    esfera.matar();
+                    punts += esfera.getPunts();
+                    for (Sprite filla : esfera.dividir(factory)) {
+                        afegirElement(filla);
+                    }
+                    break;
+                }
+            }
+        }
+
+        if (heroi != null && heroi.isViu()) {
+            for (Sprite e : snapshot) {
+                if (!e.isViu()) {
+                    continue;
+                }
+                if (e instanceof Esfera && heroi.colision(e)) {
+                    if (!heroi.isInvulnerable()) {
+                        heroi.perdreVida(60);
+                        vides = heroi.getVides();
+                        if (vides <= 0) {
+                            gameOver = true;
+                            heroi.matar();
+                        }
+                    }
+                } else if (e instanceof Alimento && heroi.colision(e)) {
+                    e.matar();
+                    punts += 25;
+                } else if (e instanceof NaveEspacial && heroi.colision(e)) {
+                    e.matar();
+                    punts += 50;
+                }
+            }
+        }
+
+        if (!gameOver && !quedenEsferes()) {
+            nivell++;
+            llançarOleada(nivell);
+        }
     }
 }

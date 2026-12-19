@@ -8,23 +8,21 @@ import javax.swing.JPanel;
 import controlador.ControladorDeJoc;
 import controlador.GestorDeDibuix;
 import model.ListModelDeJoc;
+import model.Observador;
 
 /**
  * La zona de juego (capa VISTA de MVC): el panel donde se dibuja todo.
  * La vista NUNCA modifica el estado: solo pide al modelo que se pinte.
- *
- * TODO [Parte C]: haced que esta clase implemente VUESTRA interfaz
- *   Observador, se suscriba al modelo en el constructor y su
- *   actualizar() llame a repaint(). (NO useis java.util.Observer:
- *   esta deprecado desde Java 9.)
  */
-public class ZonaDeJoc extends JPanel {
+public class ZonaDeJoc extends JPanel implements Observador {
 
     private static final long serialVersionUID = 1L;
 
     /** Dimensiones de la escena en pixeles (usadlas desde los sprites). */
     public static final int ANCHO = 800;
     public static final int ALTO = 600;
+    public static final int ALT_HUD = 36;
+    public static final int SUELO = ALTO - 40;
 
     private Thread jocThread;
 
@@ -42,11 +40,14 @@ public class ZonaDeJoc extends JPanel {
         gd.afegirImatge("ARPO_D", "DArpo.png");
         gd.afegirImatge("ALIMENT", "Aliment.png");
         gd.afegirImatge("ESCUT", "EscutProteccio.png");
-        // TODO [Parte A]: anyadid aqui las imagenes que elijais para las
-        // esferas, la nave, el fondo y el marcador (o pintad formas con
-        // Graphics2D desde el propio sprite: fillOval, drawString...).
 
-        // TODO [Parte C]: suscribirse al modelo como Observador.
+        // Suscripcion al modelo como Observador
+        ListModelDeJoc.getInstancia().suscriure(this);
+    }
+
+    @Override
+    public void actualizar() {
+        repaint();
     }
 
     /** Arranca el juego: crea el Controlador y lanza su hilo. */

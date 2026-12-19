@@ -12,9 +12,6 @@ import vista.ZonaDeJoc;
  *
  * Controles: flechas izquierda/derecha (o A/D) para mover al heroe,
  * ESPACIO para disparar el arpon.
- *
- * [Parte C] De momento el bucle fuerza el repintado (PROVISIONAL);
- * vuestro Observer lo sustituira.
  */
 public class ControladorDeJoc implements KeyListener, Runnable {
 
@@ -32,13 +29,6 @@ public class ControladorDeJoc implements KeyListener, Runnable {
         try {
             while (true) {
                 ListModelDeJoc.getInstancia().animarJoc();
-
-                // PROVISIONAL [se elimina en la Parte C]: repintado forzado.
-                // Cuando implementeis vuestro Observer, la vista se repintara
-                // sola al recibir la notificacion del modelo, y esta linea
-                // debe DESAPARECER.
-                zona.repaint();
-
                 Thread.sleep(16); // ~60 FPS
             }
         } catch (InterruptedException e) {
