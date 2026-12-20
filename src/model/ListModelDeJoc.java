@@ -48,6 +48,14 @@ public class ListModelDeJoc implements IModelDeJoc {
         GAME_OVER
     }
 
+    /** Intervalos de generacion por ticks (Parte B3) y topes para evitar saturacion. */
+    public static final int TICKS_NAU = 25;
+    public static final int TICKS_ALIMENT = 30;
+    public static final int TICKS_ESFERES = 300;
+    private static final int MAX_NAUS = 1;
+    private static final int MAX_ALIMENTS = 2;
+    private static final int MAX_ESFERES = 8;
+
     // ---- Estado del juego ----
     private final List<Sprite> vEntes;
     private final List<Observador> observadors;
@@ -132,12 +140,34 @@ public class ListModelDeJoc implements IModelDeJoc {
     }
 
     private boolean quedenEsferes() {
+        return comptarInstancies(Esfera.class) > 0;
+    }
+
+    private int comptarInstancies(Class<? extends Sprite> tipus) {
+        int total = 0;
         for (Sprite s : vEntes) {
-            if (s instanceof Esfera && s.isViu()) {
-                return true;
+            if (tipus.isInstance(s) && s.isViu()) {
+                total++;
             }
         }
-        return false;
+        return total;
+    }
+
+    private void gestionarGeneracionsPerTicks() {
+        if (ticks % TICKS_NAU == 0 && comptarInstancies(NaveEspacial.class) < MAX_NAUS) {
+            afegirElement(factory.crear(SpriteFactory.NAU, 0, ZonaDeJoc.ALT_HUD + 16));
+        }
+        if (ticks % TICKS_ALIMENT == 0 && comptarInstancies(Alimento.class) < MAX_ALIMENTS) {
+            int maxX = Math.max(1, ZonaDeJoc.ANCHO - Alimento.AMPLE);
+            int xAleatori = random.nextInt(maxX);
+            afegirElement(factory.crear(SpriteFactory.ALIMENT, xAleatori, ZonaDeJoc.ALT_HUD + 10));
+        }
+        if (ticks % TICKS_ESFERES == 0 && comptarInstancies(Esfera.class) < MAX_ESFERES) {
+            int xEsquerra = 80 + random.nextInt(Math.max(1, ZonaDeJoc.ANCHO / 2 - 140));
+            int xDreta = ZonaDeJoc.ANCHO / 2 + random.nextInt(Math.max(1, ZonaDeJoc.ANCHO / 2 - 120));
+            afegirElement(factory.crear(SpriteFactory.ESFERA_L, xEsquerra, ZonaDeJoc.ALT_HUD + 20, EsferaL.VELOCITAT, 0));
+            afegirElement(factory.crear(SpriteFactory.ESFERA_R, xDreta, ZonaDeJoc.ALT_HUD + 40, -EsferaR.VELOCITAT, 0));
+        }
     }
 
     private void llançarOleada(int quantitatEsferesGrans) {
@@ -171,8 +201,8 @@ public class ListModelDeJoc implements IModelDeJoc {
         afegirElement(fons);
         afegirElement(marcador);
         afegirElement(heroi);
-        afegirElement(new EsferaL(120, ZonaDeJoc.ALT_HUD + 20, EsferaL.VELOCITAT));
-        afegirElement(new EsferaR(540, ZonaDeJoc.ALT_HUD + 60, -EsferaR.VELOCITAT));
+        afegirElement(factory.crear(SpriteFactory.ESFERA_L, 120, ZonaDeJoc.ALT_HUD + 20, EsferaL.VELOCITAT, 0));
+        afegirElement(factory.crear(SpriteFactory.ESFERA_R, 540, ZonaDeJoc.ALT_HUD + 60, -EsferaR.VELOCITAT, 0));
 
         notificar();
     }
@@ -217,25 +247,22 @@ public class ListModelDeJoc implements IModelDeJoc {
 
         ticks++;
 
-        if (factory != null) {
-            if (ticks % 300 == 0) {
-                afegirElement(factory.crear(SpriteFactory.NAU, 0, ZonaDeJoc.ALT_HUD + 16));
-            }
-            if (ticks % 360 == 0) {
-                int maxX = Math.max(1, ZonaDeJoc.ANCHO - Alimento.AMPLE);
-                int xAleatori = random.nextInt(maxX);
-                afegirElement(factory.crear(SpriteFactory.ALIMENT, xAleatori, ZonaDeJoc.ALT_HUD + 10));
-            }
-        }
-
+        // 1) Animar todos los sprites (polimorfismo + Strategy)
         List<Sprite> snapshot = new ArrayList<>(vEntes);
         for (Sprite s : snapshot) {
             s.animar();
         }
 
+        // 2) Retirar sprites muertos (nunca Fondo ni Marcador)
         vEntes.removeIf(s -> !s.isViu() && !(s instanceof Fondo) && !(s instanceof Marcador));
 
+        // 3) Generaciones periodicas por ticks (Parte B3 + Factory Method)
+        gestionarGeneracionsPerTicks();
+
+        // 4) Resolver colisiones y oleadas (Parte F)
         gestorColisions();
+
+        // 5) Notificar a los observadores (Parte C)
         notificar();
     }
 
