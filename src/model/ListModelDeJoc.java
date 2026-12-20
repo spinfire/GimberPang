@@ -1,10 +1,9 @@
 package model;
 
-import java.awt.Color;
-import java.awt.Graphics2D;
-
 import sprites.Sprite;
 import vista.ZonaDeJoc;
+
+import java.awt.*;
 
 /**
  * [Partes B, E y F] El Modelo del juego.
