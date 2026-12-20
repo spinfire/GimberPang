@@ -29,6 +29,7 @@ public class ListModelDeJoc implements IModelDeJoc {
         this.vEntes = new ArrayList<>();
         this.observadors = new ArrayList<>();
         this.random = new Random();
+        this.factory = new SpriteFactory();
     }
 
     public static synchronized ListModelDeJoc getInstancia() {
@@ -36,6 +37,14 @@ public class ListModelDeJoc implements IModelDeJoc {
             instancia = new ListModelDeJoc();
         }
         return instancia;
+    }
+
+    /** Estados posibles del ciclo de vida de la partida. */
+    public enum EstatJoc {
+        INICI,
+        JUGANT,
+        PAUSAT,
+        GAME_OVER
     }
 
     // ---- Estado del juego ----
@@ -47,12 +56,13 @@ public class ListModelDeJoc implements IModelDeJoc {
     private int punts;
     private int vides;
     private int nivell;
-    private boolean gameOver;
+    private EstatJoc estat = EstatJoc.INICI;
 
     private boolean esquerraPremuda;
     private boolean dretaPremuda;
 
     private GimberBoy heroi;
+    private Marcador marcador;
     private SpriteFactory factory;
 
     // ---- Soporte Observer propio ----
@@ -81,8 +91,20 @@ public class ListModelDeJoc implements IModelDeJoc {
         return nivell;
     }
 
+    public EstatJoc getEstat() {
+        return estat;
+    }
+
+    public boolean isEnInici() {
+        return estat == EstatJoc.INICI;
+    }
+
+    public boolean isPausat() {
+        return estat == EstatJoc.PAUSAT;
+    }
+
     public boolean isGameOver() {
-        return gameOver;
+        return estat == EstatJoc.GAME_OVER;
     }
 
     private void actualitzarDireccioHeroi() {
@@ -130,19 +152,18 @@ public class ListModelDeJoc implements IModelDeJoc {
         }
     }
 
-    @Override
-    public void iniciarJoc() {
+    private void prepararEscena(EstatJoc estatInicial) {
         vEntes.clear();
         ticks = 0;
         punts = 0;
         vides = 3;
         nivell = 1;
-        gameOver = false;
+        estat = estatInicial;
         esquerraPremuda = false;
         dretaPremuda = false;
 
         Fondo fons = new Fondo(null);
-        Marcador marcador = new Marcador();
+        marcador = new Marcador();
         heroi = new GimberBoy(
                 ZonaDeJoc.ANCHO / 2 - GimberBoy.AMPLE / 2,
                 ZonaDeJoc.SUELO - GimberBoy.ALT,
@@ -160,9 +181,40 @@ public class ListModelDeJoc implements IModelDeJoc {
     }
 
     @Override
-    public void animarJoc() {
-        if (gameOver) {
+    public void iniciarJoc() {
+        prepararEscena(EstatJoc.INICI);
+    }
+
+    @Override
+    public void comencarPartida() {
+        if (estat == EstatJoc.INICI) {
+            estat = EstatJoc.JUGANT;
             notificar();
+        }
+    }
+
+    @Override
+    public void alternarPausa() {
+        if (estat == EstatJoc.JUGANT) {
+            estat = EstatJoc.PAUSAT;
+            esquerraPremuda = false;
+            dretaPremuda = false;
+            actualitzarDireccioHeroi();
+            notificar();
+        } else if (estat == EstatJoc.PAUSAT) {
+            estat = EstatJoc.JUGANT;
+            notificar();
+        }
+    }
+
+    @Override
+    public void reiniciarJoc() {
+        prepararEscena(EstatJoc.JUGANT);
+    }
+
+    @Override
+    public void animarJoc() {
+        if (estat != EstatJoc.JUGANT) {
             return;
         }
 
@@ -195,6 +247,9 @@ public class ListModelDeJoc implements IModelDeJoc {
         List<Sprite> snapshot = new ArrayList<>(vEntes);
         for (Sprite s : snapshot) {
             s.pintar(g);
+        }
+        if (marcador != null) {
+            marcador.pintarOverlay(g);
         }
     }
 
@@ -239,7 +294,11 @@ public class ListModelDeJoc implements IModelDeJoc {
 
     @Override
     public void disparar() {
-        if (gameOver || heroi == null || !heroi.isViu() || hiHaArpoActiu()) {
+        if (estat == EstatJoc.INICI) {
+            comencarPartida();
+            return;
+        }
+        if (estat != EstatJoc.JUGANT || heroi == null || !heroi.isViu() || hiHaArpoActiu()) {
             return;
         }
         int xArpo = heroi.getX() + heroi.getAmple() / 2 - Arpon.AMPLE / 2;
@@ -253,7 +312,7 @@ public class ListModelDeJoc implements IModelDeJoc {
 
     @Override
     public void gestorColisions() {
-        if (gameOver) {
+        if (estat != EstatJoc.JUGANT) {
             return;
         }
 
@@ -291,7 +350,7 @@ public class ListModelDeJoc implements IModelDeJoc {
                         heroi.perdreVida(60);
                         vides = heroi.getVides();
                         if (vides <= 0) {
-                            gameOver = true;
+                            estat = EstatJoc.GAME_OVER;
                             heroi.matar();
                         }
                     }
@@ -305,7 +364,7 @@ public class ListModelDeJoc implements IModelDeJoc {
             }
         }
 
-        if (!gameOver && !quedenEsferes()) {
+        if (estat == EstatJoc.JUGANT && !quedenEsferes()) {
             nivell++;
             llançarOleada(nivell);
         }

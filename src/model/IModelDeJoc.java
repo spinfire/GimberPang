@@ -27,6 +27,14 @@ public interface IModelDeJoc {
     /** ESPACIO: dispara un arpon (solo si no hay otro en pantalla). */
     void disparar();
 
+    // Control de flujo de partida (inicio, pausa, reinicio)
+    /** Inicia la partida desde la pantalla de instrucciones. */
+    void comencarPartida();
+    /** Alterna entre en curso y pausa. */
+    void alternarPausa();
+    /** Reinicia la partida directamente en juego (Try Again). */
+    void reiniciarJoc();
+
     // Colisiones y gameplay (Parte F)
     void gestorColisions();
 }
