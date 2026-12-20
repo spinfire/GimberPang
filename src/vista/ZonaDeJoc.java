@@ -1,13 +1,12 @@
 package vista;
 
-import java.awt.Graphics;
-import java.awt.Graphics2D;
-
-import javax.swing.JPanel;
-
 import controlador.ControladorDeJoc;
 import controlador.GestorDeDibuix;
 import model.ListModelDeJoc;
+import model.Observador;
+
+import javax.swing.*;
+import java.awt.*;
 
 /**
  * La zona de juego (capa VISTA de MVC): el panel donde se dibuja todo.
@@ -18,7 +17,7 @@ import model.ListModelDeJoc;
  *   actualizar() llame a repaint(). (NO useis java.util.Observer:
  *   esta deprecado desde Java 9.)
  */
-public class ZonaDeJoc extends JPanel {
+public class ZonaDeJoc extends JPanel implements Observador {
 
     private static final long serialVersionUID = 1L;
 
@@ -47,6 +46,7 @@ public class ZonaDeJoc extends JPanel {
         // Graphics2D desde el propio sprite: fillOval, drawString...).
 
         // TODO [Parte C]: suscribirse al modelo como Observador.
+        ListModelDeJoc.getInstancia().suscriure(this);
     }
 
     /** Arranca el juego: crea el Controlador y lanza su hilo. */
@@ -68,4 +68,9 @@ public class ZonaDeJoc extends JPanel {
         ListModelDeJoc.getInstancia().pintarJoc(g2);
         g2.dispose();
     }
+    @Override
+    public void actualizar() {
+        repaint();
+    }
+
 }

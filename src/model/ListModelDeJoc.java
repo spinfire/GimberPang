@@ -1,10 +1,13 @@
 package model;
 
-import java.awt.Color;
-import java.awt.Graphics2D;
-
+import sprites.Arpon;
+import sprites.GimberBoy;
 import sprites.Sprite;
 import vista.ZonaDeJoc;
+
+import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * [Partes B, E y F] El Modelo del juego.
@@ -42,11 +45,20 @@ public class ListModelDeJoc implements IModelDeJoc {
     //   - lista de observadores + suscriure(Observador) + notificar()
     //   - notificar() al final de animarJoc() y tras cada cambio relevante
 
+    private List<Sprite> vEntes = new ArrayList<>();
+    private List<Observador> observadors = new ArrayList<>();
+    private GimberBoy heroi;
+    private boolean esquerraPremuda = false;
+    private boolean dretaPremuda = false;
+
     @Override
     public void iniciarJoc() {
         // TODO [Parte B2]: poblar vEntes.
         //   Orden OBLIGATORIO: [0] Fons, [1] Marcador, [2] GimberBoy;
         //   despues 1 EsferaL y 1 EsferaR.
+        vEntes.clear();
+        heroi = new GimberBoy(ZonaDeJoc.ANCHO / 2 - 25, 50, 60);
+        vEntes.add(heroi);
     }
 
     @Override
@@ -74,42 +86,70 @@ public class ListModelDeJoc implements IModelDeJoc {
 
     @Override
     public void afegirElement(Sprite s) {
-        // TODO [Parte B2]
+        vEntes.add(s);
     }
 
     @Override
     public void eliminarElement(Sprite s) {
-        // TODO [Parte B2]
+        vEntes.remove(s);
     }
 
     @Override
     public Sprite getSprite(int index) {
-        // TODO [Parte B2]
-        return null;
+        return vEntes.get(index);
     }
 
     @Override
     public int getNombreSprites() {
-        // TODO [Parte B2]
-        return 0;
+        return vEntes.size();
     }
 
     @Override
     public void teclaEsquerra(boolean premuda) {
         // TODO [Parte B4]: guardar el estado de la tecla y traducirlo a la
         //   direccion del heroe (-1 / 0 / +1).
+        this.esquerraPremuda = premuda;
+        actualitzarDireccioHeroi();
+
     }
 
     @Override
     public void teclaDreta(boolean premuda) {
         // TODO [Parte B4]: idem, hacia la derecha.
+        this.dretaPremuda = premuda;
+        actualitzarDireccioHeroi();
     }
+    private void actualitzarDireccioHeroi() {
+        if (heroi == null) return;
 
+        int dir = 0;
+        if (esquerraPremuda && !dretaPremuda) {
+            dir = -1;
+        } else if (dretaPremuda && !esquerraPremuda) {
+            dir = 1;
+        }
+        heroi.setDireccio(dir);
+    }
     @Override
     public void disparar() {
         // TODO [Parte B4]: disparar un Arpon desde la posicion del heroe
         //   (crearlo via SpriteFactory en la Parte E).
         // TODO [Parte F]: regla Pang: solo UN arpon en pantalla a la vez.
+        if (heroi == null || !heroi.isViu()) return;
+
+        // Regla del Pang: comprobar si ya hay un arpón activo en pantalla
+        for (Sprite s : vEntes) {
+            if (s instanceof Arpon) {
+                return; // Ya hay uno, no dispara
+            }
+        }
+
+        // Calcular el centro del personaje para que el arpón salga de él
+        int xArpon = heroi.getX() + (heroi.getAmple() / 2) - 5;
+        int yArpon = heroi.getY();
+
+        vEntes.add(new Arpon(xArpon, yArpon)); // Nota: en la Parte E lo crearás con SpriteFactory
+        heroi.activarAnimacioDispar();
     }
 
     @Override
