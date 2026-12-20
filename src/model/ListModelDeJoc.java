@@ -402,6 +402,7 @@ public class ListModelDeJoc implements IModelDeJoc {
         int xArpo = heroi.getX() + heroi.getAmple() / 2 - Arpon.AMPLE / 2;
         int yArpo = heroi.getY() - Arpon.ALT;
         afegirElement(factory.crear(SpriteFactory.ARPO, xArpo, yArpo));
+        heroi.activarAnimacioDispar(10);
         notificar();
     }
 
@@ -446,7 +447,6 @@ public class ListModelDeJoc implements IModelDeJoc {
                         vides = heroi.getVides();
                         if (vides <= 0) {
                             estat = EstatJoc.GAME_OVER;
-                            heroi.matar();
                         }
                     }
                 } else if (e instanceof Alimento && heroi.colision(e)) {
@@ -468,6 +468,7 @@ public class ListModelDeJoc implements IModelDeJoc {
 
         if (estat == EstatJoc.JUGANT && !quedenEsferes()) {
             nivell++;
+            ticks = 0;
             llançarOleada(nivell);
         }
     }

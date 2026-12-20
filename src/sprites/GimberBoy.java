@@ -21,6 +21,7 @@ public class GimberBoy extends SpriteAnimat {
     private int direccioX; // -1 izquierda, 0 quieto, 1 derecha
     private int vides;
     private int ticksInvulnerable;
+    private int ticksDispar;
 
     /**
      * Crea al heroe en la posicion inicial sobre el suelo con el numero de vidas indicado.
@@ -34,6 +35,7 @@ public class GimberBoy extends SpriteAnimat {
         this.vides = videsInicials;
         this.direccioX = 0;
         this.ticksInvulnerable = 0;
+        this.ticksDispar = 0;
     }
 
     /**
@@ -82,6 +84,17 @@ public class GimberBoy extends SpriteAnimat {
     }
 
     /**
+     * Activa temporalmente la animacion de disparo ({@code GIMBERBOY_FIRE}) durante
+     * el numero de fotogramas indicado.
+     *
+     * @param ticks duracion de la animacion de disparo en fotogramas
+     */
+    public void activarAnimacioDispar(int ticks) {
+        this.ticksDispar = ticks;
+        setClauImatge("GIMBERBOY_FIRE");
+    }
+
+    /**
      * Resta una vida al heroe si no esta invulnerable y activa el tiempo de proteccion.
      *
      * @param ticksInvulnerabilitat fotogramas de invulnerabilidad tras perder la vida
@@ -92,9 +105,7 @@ public class GimberBoy extends SpriteAnimat {
         }
         vides--;
         ticksInvulnerable = ticksInvulnerabilitat;
-        if (vides <= 0) {
-            setClauImatge("GIMBERBOY_DEAD");
-        }
+        setClauImatge("GIMBERBOY_DEAD");
     }
 
     @Override
@@ -105,10 +116,15 @@ public class GimberBoy extends SpriteAnimat {
         if (ticksInvulnerable > 0) {
             ticksInvulnerable--;
         }
+        if (ticksDispar > 0) {
+            ticksDispar--;
+        }
         super.animar();
 
-        if (vides <= 0) {
+        if (vides <= 0 || ticksInvulnerable > 40) {
             setClauImatge("GIMBERBOY_DEAD");
+        } else if (ticksDispar > 0) {
+            setClauImatge("GIMBERBOY_FIRE");
         } else if (direccioX != 0) {
             setClauImatge("GIMBERBOY_RUN");
         } else {

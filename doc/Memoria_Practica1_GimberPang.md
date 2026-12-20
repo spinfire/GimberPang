@@ -173,7 +173,8 @@ JUSTIFICACION: La colision simetrica garantiza que tanto arpon.colision(esfera) 
 DECISION:      (1) Usar impulso fijo al tocar el suelo en ParabolicoRebote (EsferaL: impuls=-24 ->
                276 px; EsferaR: impuls=-17 -> 136 px) verificado aritmeticamente en 300 fotogramas.
                (2) Mantener los intervalos de ticks del enunciado (25/30/300) con topes simultaneos
-               en pantalla (MAX_NAUS=1, MAX_ALIMENTS=2, MAX_ESFERES=8).
+               en pantalla (MAX_NAUS=1, MAX_ALIMENTS=2, MAX_ESFERES=8) y reiniciar ticks = 0 al
+               subir de nivel para que cada oleada F2 arranque siempre con exactamente N EsferaL.
                (3) Añadir el enum EstatJoc (INICI, JUGANT, PAUSAT, GAME_OVER) en el modelo junto
                con pantalla inicial de controles, pausa y Try Again.
 ALTERNATIVA:   Invertir velocidad (vy = -vy) al rebotar; generar naves cada 0,4 s sin tope; y
@@ -273,7 +274,7 @@ java -cp out vista.VistaDeJoc
 
 ![Pantalla de GAME OVER con puntuación final y nivel alcanzado](capturas/04_game_over.png)
 
-*Figura 6. Fin de partida (`GAME OVER`) con `PUNTOS: 700`, `NIVEL: 2`, esferas divididas en pantalla, arpón, nave y opción `Try Again`.*
+*Figura 6. Fin de partida (`GAME OVER`) con `PUNTOS: 775`, `NIVEL: 3` (oleada de exactamente 3 `EsferaL`), arpón, `NAU` tras cambio de estrategia y botón `Try Again`.*
 
 ---
 
