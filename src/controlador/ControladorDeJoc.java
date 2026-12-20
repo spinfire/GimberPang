@@ -9,16 +9,23 @@ import model.ListModelDeJoc;
 import vista.ZonaDeJoc;
 
 /**
- * El Controlador de MVC: captura el TECLADO y los botones del HUD y marca el ritmo
- * del juego (~60 FPS). Traduce el input en operaciones del MODELO; nunca pinta.
+ * Controlador de la arquitectura MVC: captura los eventos de teclado y los botones
+ * del HUD, y ejecuta el bucle principal de actualizacion (~60 FPS).
+ * Traduce toda interaccion del usuario en operaciones del modelo; nunca pinta.
  *
- * Controles: flechas izquierda/derecha (o A/D) para mover al heroe,
- * ESPACIO para disparar el arpon, P para pausar, R/ENTER para reiniciar.
+ * @author Manuel Benites Rojas
+ * @author Carlos Eduardo Martinez Rodriguez
+ * @version 1.0
  */
 public class ControladorDeJoc implements KeyListener, ActionListener, Runnable {
 
     private final ZonaDeJoc zona;
 
+    /**
+     * Crea el controlador y lo registra como escuchador de teclado y botones sobre la vista.
+     *
+     * @param zona panel de juego al que se asocia el controlador
+     */
     public ControladorDeJoc(ZonaDeJoc zona) {
         this.zona = zona;
         zona.addKeyListener(this);
@@ -26,6 +33,9 @@ public class ControladorDeJoc implements KeyListener, ActionListener, Runnable {
         zona.getBtnReiniciar().addActionListener(this);
     }
 
+    /**
+     * Inicializa el modelo y ejecuta el bucle principal del juego a ~60 fotogramas por segundo.
+     */
     @Override
     public void run() {
         ListModelDeJoc.getInstancia().iniciarJoc();
@@ -40,7 +50,12 @@ public class ControladorDeJoc implements KeyListener, ActionListener, Runnable {
         }
     }
 
-    // ---- ActionListener: botones del HUD delegados al modelo ----
+    /**
+     * Traduce las pulsaciones de los botones del HUD (Pausa/Reanudar y Jugar/Reiniciar/Try Again)
+     * en llamadas al modelo y devuelve el foco de teclado al panel de juego.
+     *
+     * @param e evento de accion generado por un boton del HUD
+     */
     @Override
     public void actionPerformed(ActionEvent e) {
         ListModelDeJoc model = ListModelDeJoc.getInstancia();
@@ -56,7 +71,12 @@ public class ControladorDeJoc implements KeyListener, ActionListener, Runnable {
         zona.requestFocusInWindow();
     }
 
-    // ---- KeyListener: el input se delega SIEMPRE al modelo ----
+    /**
+     * Captura la pulsacion de teclas de movimiento, disparo, inicio, pausa y reinicio,
+     * delegando siempre la accion en el modelo.
+     *
+     * @param e evento de teclado al pulsar una tecla
+     */
     @Override
     public void keyPressed(KeyEvent e) {
         int tecla = e.getKeyCode();
@@ -86,6 +106,11 @@ public class ControladorDeJoc implements KeyListener, ActionListener, Runnable {
         }
     }
 
+    /**
+     * Captura la liberacion de las teclas de direccion para detener el desplazamiento del heroe.
+     *
+     * @param e evento de teclado al soltar una tecla
+     */
     @Override
     public void keyReleased(KeyEvent e) {
         int tecla = e.getKeyCode();
@@ -97,6 +122,11 @@ public class ControladorDeJoc implements KeyListener, ActionListener, Runnable {
         }
     }
 
+    /**
+     * Evento de caracter tipado (no utilizado en los controles del juego).
+     *
+     * @param e evento de teclado
+     */
     @Override
     public void keyTyped(KeyEvent e) {
     }

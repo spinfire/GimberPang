@@ -10,11 +10,16 @@ import model.ListModelDeJoc;
 import vista.ZonaDeJoc;
 
 /**
- * Marcador superior con puntos, vidas y nivel consultados del modelo,
- * ademas de las pantallas superpuestas de instrucciones, pausa y fin de partida.
+ * Marcador superior (HUD) no animado que consulta puntos, vidas y nivel del modelo
+ * al pintarse, y dibuja los paneles superpuestos de instrucciones, pausa y Game Over.
+ *
+ * @author Manuel Benites Rojas
+ * @author Carlos Eduardo Martinez Rodriguez
+ * @version 1.0
  */
 public class Marcador extends Sprite {
 
+    /** Crea la barra de marcador en la franja superior de la escena con estrategia estatica. */
     public Marcador() {
         super(0, 0, ZonaDeJoc.ANCHO, ZonaDeJoc.ALT_HUD, null, new MovimentEstatic());
     }
@@ -45,7 +50,7 @@ public class Marcador extends Sprite {
      * Dibuja encima de toda la escena las pantallas de instrucciones iniciales,
      * pausa o Game Over segun el estado del modelo.
      *
-     * @param g contexto grafico
+     * @param g contexto grafico sobre el que se pinta el panel superpuesto
      */
     public void pintarOverlay(Graphics2D g) {
         ListModelDeJoc model = ListModelDeJoc.getInstancia();

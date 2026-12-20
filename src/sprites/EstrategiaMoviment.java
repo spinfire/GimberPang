@@ -1,8 +1,12 @@
 package sprites;
 
 /**
- * Interfaz del patron Strategy para encapsular el comportamiento de movimiento
- * de los sprites del juego.
+ * Interfaz del patron Strategy que encapsula el algoritmo de movimiento de un {@link Sprite}.
+ * Permite reutilizar movimientos entre sprites distintos e intercambiarlos en tiempo de ejecucion.
+ *
+ * @author Manuel Benites Rojas
+ * @author Carlos Eduardo Martinez Rodriguez
+ * @version 1.0
  */
 public interface EstrategiaMoviment {
 

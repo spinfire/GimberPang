@@ -6,10 +6,20 @@ import java.awt.Graphics2D;
 import vista.ZonaDeJoc;
 
 /**
- * Fondo estatico de la escena (no animado).
+ * Fondo estatico de la escena del juego (sprite no animado y no colisionable).
+ * Ocupa siempre la primera posicion de la lista de entidades del modelo.
+ *
+ * @author Manuel Benites Rojas
+ * @author Carlos Eduardo Martinez Rodriguez
+ * @version 1.0
  */
 public class Fondo extends Sprite {
 
+    /**
+     * Crea el fondo cubriendo toda la escena con estrategia estatica.
+     *
+     * @param clauImatge clave de imagen registrada en {@code GestorDeDibuix}, o {@code null} para fondo solido
+     */
     public Fondo(String clauImatge) {
         super(0, 0, ZonaDeJoc.ANCHO, ZonaDeJoc.ALTO, clauImatge, new MovimentEstatic());
     }

@@ -3,13 +3,22 @@ package sprites;
 import vista.ZonaDeJoc;
 
 /**
- * Estrategia concreta (Strategy) de desplazamiento horizontal por teclado
- * manteniendo al heroe siempre pegado al suelo y dentro de los bordes.
+ * Estrategia concreta (patron Strategy) de desplazamiento horizontal por teclado
+ * para {@link GimberBoy}, manteniendolo siempre pegado al suelo y acotado a los bordes.
+ *
+ * @author Manuel Benites Rojas
+ * @author Carlos Eduardo Martinez Rodriguez
+ * @version 1.0
  */
 public class MovimentTeclat implements EstrategiaMoviment {
 
     private final int velocitatX;
 
+    /**
+     * Crea la estrategia de control por teclado con la velocidad horizontal indicada.
+     *
+     * @param velocitatX desplazamiento horizontal en pixeles por fotograma
+     */
     public MovimentTeclat(int velocitatX) {
         this.velocitatX = velocitatX;
     }

@@ -13,15 +13,38 @@ import java.util.List;
 import model.SpriteFactory;
 
 /**
- * Clase abstracta intermedia para las esferas con fisica parabolica y rebote
- * delegada en la estrategia ParabolicoRebote.
+ * Clase abstracta intermedia para las esferas del juego ({@link EsferaL} y {@link EsferaR}).
+ * Centraliza la composicion con {@link ParabolicoRebote}, el dibujado esferico con
+ * degradado radial y la deteccion de colision circular frente a rectangulos.
+ *
+ * @author Manuel Benites Rojas
+ * @author Carlos Eduardo Martinez Rodriguez
+ * @version 1.0
  */
 public abstract class Esfera extends SpriteAnimat {
 
+    /**
+     * Crea una esfera asignandole una instancia propia de {@link ParabolicoRebote}.
+     *
+     * @param x         coordenada horizontal inicial
+     * @param y         coordenada vertical inicial
+     * @param diametre  diametro de la esfera en pixeles
+     * @param vx        velocidad horizontal inicial (con signo de direccion)
+     * @param impuls    impulso vertical fijo al rebotar en el suelo
+     * @param vyInicial velocidad vertical inicial
+     */
     protected Esfera(int x, int y, int diametre, int vx, int impuls, int vyInicial) {
         super(x, y, diametre, diametre, null, new ParabolicoRebote(vx, impuls, vyInicial));
     }
 
+    /**
+     * Dibuja la esfera con degradado radial, contorno arcade y brillo especular.
+     *
+     * @param g    contexto grafico sobre el que se dibuja
+     * @param base color principal de la esfera
+     * @param clar color iluminado en el foco de luz
+     * @param fosc color oscuro en el borde opuesto
+     */
     protected void pintarBola(Graphics2D g, Color base, Color clar, Color fosc) {
         if (!isViu()) {
             return;
@@ -62,7 +85,18 @@ public abstract class Esfera extends SpriteAnimat {
         return dx * dx + dy * dy <= radi * radi;
     }
 
+    /**
+     * Devuelve la puntuacion otorgada al jugador al destruir esta esfera.
+     *
+     * @return puntos concedidos al impactar con el arpon
+     */
     public abstract int getPunts();
 
+    /**
+     * Genera las esferas hijas resultantes al ser alcanzada por un arpon, usando la fabrica.
+     *
+     * @param factory fabrica de sprites dinamicos para instanciar las hijas
+     * @return lista de esferas hijas (vacia si es una esfera pequena)
+     */
     public abstract List<Sprite> dividir(SpriteFactory factory);
 }

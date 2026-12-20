@@ -15,25 +15,39 @@ import model.ListModelDeJoc;
 import model.Observador;
 
 /**
- * La zona de juego (capa VISTA de MVC): el panel donde se dibuja todo.
- * La vista NUNCA modifica el estado: solo pide al modelo que se pinte
- * y refleja su estado en los botones del HUD.
+ * Panel principal donde se renderiza la escena del juego (capa Vista de MVC).
+ * Implementa {@link Observador} para repintarse automaticamente cuando el modelo
+ * cambia, sin almacenar ni modificar nunca el estado de la partida.
+ *
+ * @author Manuel Benites Rojas
+ * @author Carlos Eduardo Martinez Rodriguez
+ * @version 1.0
  */
 public class ZonaDeJoc extends JPanel implements Observador {
 
     private static final long serialVersionUID = 1L;
 
-    /** Dimensiones de la escena en pixeles (usadlas desde los sprites). */
+    /** Anchura total de la escena en pixeles. */
     public static final int ANCHO = 800;
+    /** Altura total de la escena en pixeles. */
     public static final int ALTO = 600;
+    /** Altura reservada en la parte superior para la barra del marcador (HUD). */
     public static final int ALT_HUD = 36;
+    /** Coordenada vertical del suelo donde camina GimberBoy y rebotan las esferas. */
     public static final int SUELO = ALTO - 40;
 
+    /** Boton del HUD para pausar o reanudar la partida. */
     private final JButton btnPausa;
+    /** Boton del HUD para iniciar, reiniciar o reintentar la partida. */
     private final JButton btnReiniciar;
 
-    private Thread jocThread;
+    /** Hilo principal que ejecuta el bucle de animacion a ~60 FPS. */
+    private transient Thread jocThread;
 
+    /**
+     * Inicializa el panel de juego, configura los botones del HUD, precarga las
+     * imagenes en {@link GestorDeDibuix} y se suscribe al modelo como observador.
+     */
     public ZonaDeJoc() {
         setDoubleBuffered(true);
         setFocusable(true);
@@ -67,14 +81,28 @@ public class ZonaDeJoc extends JPanel implements Observador {
         ListModelDeJoc.getInstancia().suscriure(this);
     }
 
+    /**
+     * Devuelve el boton de pausa/reanudacion del HUD para que el controlador escuche sus eventos.
+     *
+     * @return boton Swing de pausa
+     */
     public JButton getBtnPausa() {
         return btnPausa;
     }
 
+    /**
+     * Devuelve el boton de inicio/reinicio/Try Again del HUD para que el controlador escuche sus eventos.
+     *
+     * @return boton Swing de inicio o reinicio
+     */
     public JButton getBtnReiniciar() {
         return btnReiniciar;
     }
 
+    /**
+     * Recibe la notificacion del modelo (patron Observer), sincroniza las etiquetas
+     * de los botones del HUD con el estado actual y solicita el repintado del panel.
+     */
     @Override
     public void actualizar() {
         ListModelDeJoc.EstatJoc estat = ListModelDeJoc.getInstancia().getEstat();
@@ -100,7 +128,7 @@ public class ZonaDeJoc extends JPanel implements Observador {
         repaint();
     }
 
-    /** Arranca el juego: crea el Controlador y lanza su hilo. */
+    /** Arranca el juego creando el controlador y lanzando su hilo de animacion a ~60 FPS. */
     public synchronized void jugar() {
         if (jocThread != null && jocThread.isAlive()) {
             return; // ya arrancado
@@ -111,6 +139,11 @@ public class ZonaDeJoc extends JPanel implements Observador {
         jocThread.start();
     }
 
+    /**
+     * Dibuja el estado actual del juego delegando por completo el pintado en el modelo.
+     *
+     * @param g contexto grafico proporcionado por Swing
+     */
     @Override
     protected void paintComponent(Graphics g) {
         super.paintComponent(g);

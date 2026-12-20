@@ -9,11 +9,13 @@ import java.util.Map;
 import javax.swing.ImageIcon;
 
 /**
- * Infraestructura DADA (no modificar): cache de imagenes del juego.
- * Singleton: las imagenes se cargan UNA vez y se pintan por clave.
+ * Cache centralizada de imagenes del juego (patron Singleton).
+ * Carga cada recurso PNG de la carpeta {@code recursos/} una sola vez y permite
+ * pintarlo por clave; si falta una imagen, dibuja un rectangulo placeholder.
  *
- * Si una clave no tiene imagen cargada, pinta un rectangulo con el nombre
- * de la clave: asi el juego funciona aunque falte algun PNG.
+ * @author Manuel Benites Rojas
+ * @author Carlos Eduardo Martinez Rodriguez
+ * @version 1.0
  */
 public class GestorDeDibuix {
 
@@ -24,6 +26,11 @@ public class GestorDeDibuix {
     private GestorDeDibuix() {
     }
 
+    /**
+     * Devuelve la instancia unica del gestor de dibujo.
+     *
+     * @return instancia Singleton de {@code GestorDeDibuix}
+     */
     public static synchronized GestorDeDibuix getInstancia() {
         if (instancia == null) {
             instancia = new GestorDeDibuix();
@@ -31,7 +38,12 @@ public class GestorDeDibuix {
         return instancia;
     }
 
-    /** Registra una imagen de la carpeta recursos/ con una clave. */
+    /**
+     * Registra una imagen de la carpeta {@code recursos/} asociada a una clave logica.
+     *
+     * @param clau   clave identificativa usada por los sprites al pintarse
+     * @param fitxer nombre del fichero de imagen dentro de {@code recursos/}
+     */
     public void afegirImatge(String clau, String fitxer) {
         ImageIcon icon = new ImageIcon("recursos/" + fitxer);
         if (icon.getIconWidth() > 0) {
@@ -42,7 +54,16 @@ public class GestorDeDibuix {
         }
     }
 
-    /** Pinta la imagen de la clave en (x, y) con el tamanyo indicado. */
+    /**
+     * Pinta la imagen asociada a {@code clau} en las coordenadas y dimensiones indicadas.
+     *
+     * @param clau  clave de la imagen registrada
+     * @param g     contexto grafico sobre el que se dibuja
+     * @param x     coordenada horizontal superior izquierda
+     * @param y     coordenada vertical superior izquierda
+     * @param ample anchura de destino en pixeles
+     * @param alt   altura de destino en pixeles
+     */
     public void pintar(String clau, Graphics2D g, int x, int y, int ample, int alt) {
         Image img = imatges.get(clau);
         if (img != null) {

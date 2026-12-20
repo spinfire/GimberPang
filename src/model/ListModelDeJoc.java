@@ -19,7 +19,14 @@ import sprites.Sprite;
 import vista.ZonaDeJoc;
 
 /**
- * [Partes B, C, E y F] El Modelo del juego (Singleton).
+ * Implementacion principal del Modelo del juego (capa M de MVC).
+ * Aplica los patrones Singleton (instancia unica global), Observer propio
+ * (notificacion a las vistas suscritas) y Factory Method (creacion de sprites
+ * dinamicos mediante {@link SpriteFactory}).
+ *
+ * @author Manuel Benites Rojas
+ * @author Carlos Eduardo Martinez Rodriguez
+ * @version 1.0
  */
 public class ListModelDeJoc implements IModelDeJoc {
 
@@ -33,6 +40,24 @@ public class ListModelDeJoc implements IModelDeJoc {
         this.factory = new SpriteFactory();
     }
 
+    /**
+     * Devuelve la unica instancia global del modelo del juego (patron Singleton).
+     * <p>Se declara {@code synchronized} para que el Singleton sea seguro frente a hilos
+     * (thread-safe) por tres motivos:</p>
+     * <ol>
+     *   <li>En GimberPang hay al menos dos hilos accediendo al modelo a la vez:
+     *       el hilo de Swing (EDT), que construye {@link ZonaDeJoc}, ejecuta {@code paintComponent}
+     *       y procesa teclado/botones, y el hilo del juego ({@code joc-thread}), que ejecuta
+     *       el bucle de animacion a ~60 FPS.</li>
+     *   <li>Sin {@code synchronized}, si ambos hilos llaman a {@code getInstancia()} a la vez
+     *       cuando {@code instancia == null}, los dos podrian entrar en el {@code if} y crear
+     *       dos modelos distintos (condicion de carrera), rompiendo el Singleton.</li>
+     *   <li>Con {@code synchronized}, solo un hilo puede comprobar e instanciar {@code instancia}
+     *       en cada momento, garantizando la integridad de una unica instancia global.</li>
+     * </ol>
+     *
+     * @return instancia unica de {@code ListModelDeJoc}
+     */
     public static synchronized ListModelDeJoc getInstancia() {
         if (instancia == null) {
             instancia = new ListModelDeJoc();
@@ -42,16 +67,23 @@ public class ListModelDeJoc implements IModelDeJoc {
 
     /** Estados posibles del ciclo de vida de la partida. */
     public enum EstatJoc {
+        /** Pantalla inicial con instrucciones a la espera de empezar. */
         INICI,
+        /** Partida activa en curso. */
         JUGANT,
+        /** Partida congelada temporalmente por el jugador. */
         PAUSAT,
+        /** Fin de partida tras agotar todas las vidas. */
         GAME_OVER
     }
 
-    /** Intervalos de generacion por ticks (Parte B3) y topes para evitar saturacion. */
+    /** Intervalo en ticks para la generacion periodica de {@link NaveEspacial}. */
     public static final int TICKS_NAU = 25;
+    /** Intervalo en ticks para la generacion periodica de {@link Alimento}. */
     public static final int TICKS_ALIMENT = 30;
+    /** Intervalo en ticks para la generacion periodica de una pareja de esferas de refuerzo. */
     public static final int TICKS_ESFERES = 300;
+
     private static final int MAX_NAUS = 1;
     private static final int MAX_ALIMENTS = 2;
     private static final int MAX_ESFERES = 8;
@@ -72,15 +104,22 @@ public class ListModelDeJoc implements IModelDeJoc {
 
     private GimberBoy heroi;
     private Marcador marcador;
-    private SpriteFactory factory;
+    private final SpriteFactory factory;
 
     // ---- Soporte Observer propio ----
+
+    /**
+     * Registra un observador para recibir notificaciones cuando cambie el modelo.
+     *
+     * @param obs observador a suscribir
+     */
     public void suscriure(Observador obs) {
         if (obs != null && !observadors.contains(obs)) {
             observadors.add(obs);
         }
     }
 
+    /** Notifica a todos los observadores suscritos que el estado del modelo ha cambiado. */
     public void notificar() {
         List<Observador> copia = new ArrayList<>(observadors);
         for (Observador obs : copia) {
@@ -88,30 +127,65 @@ public class ListModelDeJoc implements IModelDeJoc {
         }
     }
 
+    /**
+     * Devuelve la puntuacion acumulada en la partida actual.
+     *
+     * @return puntos actuales del jugador
+     */
     public int getPunts() {
         return punts;
     }
 
+    /**
+     * Devuelve las vidas restantes del heroe.
+     *
+     * @return numero de vidas actuales
+     */
     public int getVides() {
         return vides;
     }
 
+    /**
+     * Devuelve el nivel (oleada) actual de la partida.
+     *
+     * @return nivel en curso
+     */
     public int getNivell() {
         return nivell;
     }
 
+    /**
+     * Devuelve el estado actual del ciclo de vida de la partida.
+     *
+     * @return estado de juego ({@link EstatJoc})
+     */
     public EstatJoc getEstat() {
         return estat;
     }
 
+    /**
+     * Indica si la partida esta en la pantalla inicial de instrucciones.
+     *
+     * @return {@code true} si el estado es {@link EstatJoc#INICI}
+     */
     public boolean isEnInici() {
         return estat == EstatJoc.INICI;
     }
 
+    /**
+     * Indica si la partida se encuentra pausada.
+     *
+     * @return {@code true} si el estado es {@link EstatJoc#PAUSAT}
+     */
     public boolean isPausat() {
         return estat == EstatJoc.PAUSAT;
     }
 
+    /**
+     * Indica si la partida ha terminado por falta de vidas.
+     *
+     * @return {@code true} si el estado es {@link EstatJoc#GAME_OVER}
+     */
     public boolean isGameOver() {
         return estat == EstatJoc.GAME_OVER;
     }
