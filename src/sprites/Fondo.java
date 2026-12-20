@@ -11,12 +11,7 @@ import vista.ZonaDeJoc;
 public class Fondo extends Sprite {
 
     public Fondo(String clauImatge) {
-        super(0, 0, ZonaDeJoc.ANCHO, ZonaDeJoc.ALTO, clauImatge);
-    }
-
-    @Override
-    public void animar() {
-        // Sin movimiento
+        super(0, 0, ZonaDeJoc.ANCHO, ZonaDeJoc.ALTO, clauImatge, new MovimentEstatic());
     }
 
     @Override

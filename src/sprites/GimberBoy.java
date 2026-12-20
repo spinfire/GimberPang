@@ -1,9 +1,7 @@
 package sprites;
 
-import vista.ZonaDeJoc;
-
 /**
- * Heroe del juego: se mueve en horizontal pegado al suelo.
+ * Heroe del juego: se mueve en horizontal pegado al suelo usando MovimentTeclat.
  */
 public class GimberBoy extends SpriteAnimat {
 
@@ -16,7 +14,7 @@ public class GimberBoy extends SpriteAnimat {
     private int ticksInvulnerable;
 
     public GimberBoy(int x, int y, int videsInicials) {
-        super(x, y, AMPLE, ALT, "GIMBERBOY");
+        super(x, y, AMPLE, ALT, "GIMBERBOY", new MovimentTeclat(VELOCITAT_X));
         this.vides = videsInicials;
         this.direccioX = 0;
         this.ticksInvulnerable = 0;
@@ -61,15 +59,7 @@ public class GimberBoy extends SpriteAnimat {
         if (ticksInvulnerable > 0) {
             ticksInvulnerable--;
         }
-        int nouX = getX() + direccioX * VELOCITAT_X;
-        if (nouX < 0) {
-            nouX = 0;
-        }
-        if (nouX + getAmple() > ZonaDeJoc.ANCHO) {
-            nouX = ZonaDeJoc.ANCHO - getAmple();
-        }
-        setX(nouX);
-        setY(ZonaDeJoc.SUELO - getAlt());
+        super.animar();
 
         if (vides <= 0) {
             setClauImatge("GIMBERBOY_DEAD");

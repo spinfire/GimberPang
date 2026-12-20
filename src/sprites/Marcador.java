@@ -16,12 +16,7 @@ import vista.ZonaDeJoc;
 public class Marcador extends Sprite {
 
     public Marcador() {
-        super(0, 0, ZonaDeJoc.ANCHO, ZonaDeJoc.ALT_HUD, null);
-    }
-
-    @Override
-    public void animar() {
-        // Sin movimiento
+        super(0, 0, ZonaDeJoc.ANCHO, ZonaDeJoc.ALT_HUD, null, new MovimentEstatic());
     }
 
     @Override

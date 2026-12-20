@@ -42,16 +42,8 @@ public class EsferaL extends Esfera {
             return filles;
         }
         int yFilla = getY() + getAmple() / 4;
-        filles.add(factory.crear(SpriteFactory.ESFERA_R, getX(), yFilla));
-        filles.add(factory.crear(SpriteFactory.ESFERA_R, getX() + getAmple() - EsferaR.DIAMETRE, yFilla));
-        if (filles.size() >= 2 && filles.get(0) instanceof EsferaR && filles.get(1) instanceof EsferaR) {
-            EsferaR e1 = (EsferaR) filles.get(0);
-            EsferaR e2 = (EsferaR) filles.get(1);
-            e1.setVx(-Math.abs(EsferaR.VELOCITAT));
-            e1.setVy(-9);
-            e2.setVx(Math.abs(EsferaR.VELOCITAT));
-            e2.setVy(-9);
-        }
+        filles.add(factory.crear(SpriteFactory.ESFERA_R, getX(), yFilla, -EsferaR.VELOCITAT, -9));
+        filles.add(factory.crear(SpriteFactory.ESFERA_R, getX() + getAmple() - EsferaR.DIAMETRE, yFilla, EsferaR.VELOCITAT, -9));
         return filles;
     }
 }

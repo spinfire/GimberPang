@@ -11,71 +11,15 @@ import java.awt.geom.Point2D;
 import java.util.List;
 
 import model.SpriteFactory;
-import vista.ZonaDeJoc;
 
 /**
- * Clase abstracta intermedia para las esferas con fisica parabolica y rebote.
+ * Clase abstracta intermedia para las esferas con fisica parabolica y rebote
+ * delegada en la estrategia ParabolicoRebote.
  */
 public abstract class Esfera extends SpriteAnimat {
 
-    public static final int GRAVEDAD = 1;
-
-    private int vx;
-    private int vy;
-    private final int impuls;
-
     protected Esfera(int x, int y, int diametre, int vx, int impuls, int vyInicial) {
-        super(x, y, diametre, diametre, null);
-        this.vx = vx;
-        this.impuls = impuls;
-        this.vy = vyInicial;
-    }
-
-    public int getVx() {
-        return vx;
-    }
-
-    public void setVx(int vx) {
-        this.vx = vx;
-    }
-
-    public int getVy() {
-        return vy;
-    }
-
-    public void setVy(int vy) {
-        this.vy = vy;
-    }
-
-    public int getImpuls() {
-        return impuls;
-    }
-
-    @Override
-    public void animar() {
-        if (!isViu()) {
-            return;
-        }
-        vy = vy + GRAVEDAD;
-        setX(getX() + vx);
-        setY(getY() + vy);
-
-        if (getX() < 0) {
-            setX(0);
-            vx = Math.abs(vx);
-        }
-        if (getX() + getAmple() > ZonaDeJoc.ANCHO) {
-            setX(ZonaDeJoc.ANCHO - getAmple());
-            vx = -Math.abs(vx);
-        }
-        if (getY() + getAlt() >= ZonaDeJoc.SUELO) {
-            setY(ZonaDeJoc.SUELO - getAlt());
-            vy = impuls;
-        }
-        if (getY() < ZonaDeJoc.ALT_HUD) {
-            setY(ZonaDeJoc.ALT_HUD);
-            vy = Math.max(vy, 0);
-        }
+        super(x, y, diametre, diametre, null, new ParabolicoRebote(vx, impuls, vyInicial));
     }
 
     protected void pintarBola(Graphics2D g, Color base, Color clar, Color fosc) {
@@ -106,6 +50,7 @@ public abstract class Esfera extends SpriteAnimat {
         g2.dispose();
     }
 
+    @Override
     protected boolean toca(Rectangle r) {
         double radi = getAmple() / 2.0;
         double cx = getX() + radi;
@@ -115,14 +60,6 @@ public abstract class Esfera extends SpriteAnimat {
         double dx = cx - px;
         double dy = cy - py;
         return dx * dx + dy * dy <= radi * radi;
-    }
-
-    @Override
-    public boolean colision(Sprite s) {
-        if (s == null || !isViu() || !s.isViu()) {
-            return false;
-        }
-        return toca(s.getBounds());
     }
 
     public abstract int getPunts();

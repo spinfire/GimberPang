@@ -7,6 +7,7 @@ import controlador.GestorDeDibuix;
 
 /**
  * Superclase abstracta de todos los sprites del juego.
+ * Mantiene posicion, dimension, estado vital y su estrategia de movimiento (Strategy).
  */
 public abstract class Sprite {
 
@@ -16,14 +17,16 @@ public abstract class Sprite {
     private int alt;
     private boolean viu;
     private String clauImatge;
+    private EstrategiaMoviment estrategia;
 
-    protected Sprite(int x, int y, int ample, int alt, String clauImatge) {
+    protected Sprite(int x, int y, int ample, int alt, String clauImatge, EstrategiaMoviment estrategia) {
         this.x = x;
         this.y = y;
         this.ample = ample;
         this.alt = alt;
         this.viu = true;
         this.clauImatge = clauImatge;
+        this.estrategia = estrategia;
     }
 
     public int getX() {
@@ -78,11 +81,27 @@ public abstract class Sprite {
         this.clauImatge = clauImatge;
     }
 
+    public EstrategiaMoviment getEstrategia() {
+        return estrategia;
+    }
+
+    public void setEstrategia(EstrategiaMoviment estrategia) {
+        this.estrategia = estrategia;
+    }
+
     public Rectangle getBounds() {
         return new Rectangle(x, y, ample, alt);
     }
 
-    public abstract void animar();
+    /**
+     * Actualiza el sprite en un fotograma delegando el movimiento en su estrategia.
+     */
+    public void animar() {
+        if (!viu || estrategia == null) {
+            return;
+        }
+        estrategia.moure(this);
+    }
 
     public void pintar(Graphics2D g) {
         if (!viu) {
@@ -93,10 +112,14 @@ public abstract class Sprite {
         }
     }
 
+    protected boolean toca(Rectangle r) {
+        return this.getBounds().intersects(r);
+    }
+
     public boolean colision(Sprite s) {
         if (s == null || !this.viu || !s.viu) {
             return false;
         }
-        return this.getBounds().intersects(s.getBounds());
+        return this.toca(s.getBounds()) && s.toca(this.getBounds());
     }
 }

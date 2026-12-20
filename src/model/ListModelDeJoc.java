@@ -7,6 +7,7 @@ import java.util.Random;
 
 import sprites.Alimento;
 import sprites.Arpon;
+import sprites.CaidaConParada;
 import sprites.Esfera;
 import sprites.EsferaL;
 import sprites.EsferaR;
@@ -144,11 +145,7 @@ public class ListModelDeJoc implements IModelDeJoc {
         for (int i = 1; i <= quantitatEsferesGrans; i++) {
             int x = Math.max(0, Math.min(ZonaDeJoc.ANCHO - EsferaL.DIAMETRE, i * separacio - EsferaL.DIAMETRE / 2));
             int dir = (i % 2 == 0) ? -EsferaL.VELOCITAT : EsferaL.VELOCITAT;
-            if (factory != null) {
-                afegirElement(factory.crear(SpriteFactory.ESFERA_L, x, ZonaDeJoc.ALT_HUD + 20));
-            } else {
-                afegirElement(new EsferaL(x, ZonaDeJoc.ALT_HUD + 20, dir));
-            }
+            afegirElement(factory.crear(SpriteFactory.ESFERA_L, x, ZonaDeJoc.ALT_HUD + 20, dir, 0));
         }
     }
 
@@ -303,10 +300,7 @@ public class ListModelDeJoc implements IModelDeJoc {
         }
         int xArpo = heroi.getX() + heroi.getAmple() / 2 - Arpon.AMPLE / 2;
         int yArpo = heroi.getY() - Arpon.ALT;
-        Sprite arpo = (factory != null)
-                ? factory.crear(SpriteFactory.ARPO, xArpo, yArpo)
-                : new Arpon(xArpo, yArpo);
-        afegirElement(arpo);
+        afegirElement(factory.crear(SpriteFactory.ARPO, xArpo, yArpo));
         notificar();
     }
 
@@ -357,6 +351,13 @@ public class ListModelDeJoc implements IModelDeJoc {
                 } else if (e instanceof Alimento && heroi.colision(e)) {
                     e.matar();
                     punts += 25;
+                    // Parte D2 (Strategy en caliente): al recoger un Alimento,
+                    // las NaveEspacial activas pasan a CaidaConParada mediante setter
+                    for (Sprite s : snapshot) {
+                        if (s instanceof NaveEspacial && s.isViu()) {
+                            s.setEstrategia(new CaidaConParada(Alimento.VELOCITAT_Y));
+                        }
+                    }
                 } else if (e instanceof NaveEspacial && heroi.colision(e)) {
                     e.matar();
                     punts += 50;

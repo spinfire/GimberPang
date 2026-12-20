@@ -39,4 +39,25 @@ public class SpriteFactory {
             default -> throw new IllegalArgumentException("Tipo de sprite desconocido: " + tipo);
         };
     }
+
+    /**
+     * Crea una esfera dinamica con velocidad horizontal y vertical inicial explicitas
+     * (por ejemplo, al dividir una EsferaL o al lanzar una oleada).
+     *
+     * @param tipo      clave del tipo de esfera (ESFERA_L o ESFERA_R)
+     * @param x         coordenada horizontal inicial
+     * @param y         coordenada vertical inicial
+     * @param vx        velocidad horizontal inicial (con signo de direccion)
+     * @param vyInicial velocidad vertical inicial (p. ej. -9 al dividirse)
+     * @return instancia de la esfera correspondiente
+     */
+    public Sprite crear(String tipo, int x, int y, int vx, int vyInicial) {
+        if (ESFERA_L.equals(tipo)) {
+            return new EsferaL(x, y, vx);
+        }
+        if (ESFERA_R.equals(tipo)) {
+            return new EsferaR(x, y, vx, vyInicial);
+        }
+        return crear(tipo, x, y);
+    }
 }
