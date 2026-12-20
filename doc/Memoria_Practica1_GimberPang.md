@@ -294,8 +294,6 @@ El desarrollo se ha realizado de forma colaborativa mediante sesiones conjuntas 
 | **Parte F + UX** | Colisiones, oleadas, `GAME OVER`, pantalla inicial, pausa y `Try Again` | Ambos (sesión conjunta) | Revisión cruzada |
 | **Memoria y UML** | Javadoc sin avisos, diagrama UML en draw.io, redacción y pruebas | Ambos (sesión conjunta) | Revisión cruzada |
 
-*(Ajustar la tabla si queréis reflejar otro reparto exacto antes de firmar.)*
-
 **Firmas de los integrantes:**
 
 | Manuel Benites Rojas | Carlos Eduardo Martínez Rodríguez |

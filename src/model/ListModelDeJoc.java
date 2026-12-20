@@ -81,7 +81,12 @@ public class ListModelDeJoc implements IModelDeJoc {
     public static final int TICKS_NAU = 25;
     /** Intervalo en ticks para la generacion periodica de {@link Alimento}. */
     public static final int TICKS_ALIMENT = 30;
-    /** Intervalo en ticks para la generacion periodica de una pareja de esferas de refuerzo. */
+    /**
+     * Intervalo en ticks para la generacion periodica de una pareja de esferas de refuerzo
+     * ({@code 1 EsferaL + 1 EsferaR} cada 300 ticks, ~5 s a 60 FPS), segun la Parte B3 y E1
+     * del enunciado. No repite toda la oleada del nivel, sino que añade refuerzos mientras
+     * el jugador no vacie la pantalla (limitado por {@code MAX_ESFERES} para mantener la jugabilidad).
+     */
     public static final int TICKS_ESFERES = 300;
 
     private static final int MAX_NAUS = 1;
@@ -227,6 +232,12 @@ public class ListModelDeJoc implements IModelDeJoc {
         return total;
     }
 
+    /**
+     * Genera dinamicamente via {@link SpriteFactory} las entidades periodicas de la Parte B3:
+     * {@link NaveEspacial} cada {@link #TICKS_NAU}, {@link Alimento} cada {@link #TICKS_ALIMENT}
+     * en {@code x} aleatoria, y una pareja de esferas de refuerzo ({@code 1 EsferaL + 1 EsferaR})
+     * cada {@link #TICKS_ESFERES} ticks si no se supera el tope simultaneo en pantalla.
+     */
     private void gestionarGeneracionsPerTicks() {
         if (ticks % TICKS_NAU == 0 && comptarInstancies(NaveEspacial.class) < MAX_NAUS) {
             afegirElement(factory.crear(SpriteFactory.NAU, 0, ZonaDeJoc.ALT_HUD + 16));
